@@ -1,7 +1,7 @@
 /**
  * Tool tiers used for CLOUDNS_TOOL_TIERS filtering and X-Conduit-Tool-Tiers
- * narrowing. Conduit catalog classification is recorded separately in
- * tiers/jev-tiers.json (via Jev). v1 has no admin tier.
+ * narrowing. Values must match Jev ratings in tiers/jev-tiers.json
+ * (classified-jev / jev-latest). v1 has no admin tier.
  */
 export type ToolTier = 'read' | 'write';
 

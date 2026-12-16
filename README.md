@@ -15,7 +15,7 @@ Manages DNS zones and records for Conduit (customer: Zouling). There is no first
 | `cloudns_modify_record` | write | Type cannot be changed |
 | `cloudns_delete_record` | write | By `domain_name` + `record_id` |
 
-Conduit catalog tiers must come from TypeSafe **Jev** output in `tiers/jev-tiers.json`. Until Jev is run, every tool is `pending-jev` (do not guess; do not default unclassified tools to admin).
+Conduit catalog tiers come from TypeSafe **Jev** (`jev-latest`, 2026-12-16) in `tiers/jev-tiers.json`. Sidecar `CLOUDNS_TOOL_TIERS` filtering matches those ratings (`read` / `write`; delete is write, not admin).
 
 ## Auth
 

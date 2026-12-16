@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALL_TIERS, parseToolTiers } from '../config.js';
+import { ALL_TIERS, parseToolTiers, type ToolTier } from '../config.js';
 import { ALL_TOOL_DEFS, buildToolset, pickDeclaredArgs, resetToolsets } from '../tools/index.js';
 import { always, FAKE_AUTH_ID, FAKE_PASSWORD, jsonResponse, mockCloudns, textOf, TOOL_COUNT } from './helpers.js';
+
+const JEV_TIERS_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'tiers', 'jev-tiers.json');
 
 beforeEach(() => {
   process.env.CLOUDNS_AUTH_ID = FAKE_AUTH_ID;
@@ -45,6 +50,26 @@ describe('tool catalog', () => {
   it('defaults to read+write and rejects unknown / admin tiers loudly', () => {
     expect([...parseToolTiers(undefined)].sort()).toEqual(['read', 'write']);
     expect(() => parseToolTiers('read,admin')).toThrow(/Invalid CLOUDNS_TOOL_TIERS/);
+  });
+
+  it('runtime tool tiers match classified Jev ratings', () => {
+    const doc = JSON.parse(readFileSync(JEV_TIERS_PATH, 'utf8')) as {
+      status: string;
+      jev_model: string;
+      run_at: string;
+      tools: Array<{ name: string; jev_status: string; jev_tier: ToolTier; sidecar_filter_tier: ToolTier }>;
+    };
+    expect(doc.status).toBe('classified-jev');
+    expect(doc.jev_model).toBe('jev-latest');
+    expect(doc.run_at).toBe('2026-12-16');
+    expect(doc.tools).toHaveLength(TOOL_COUNT);
+    for (const row of doc.tools) {
+      expect(row.jev_status, row.name).toBe('classified-jev');
+      expect(row.sidecar_filter_tier, row.name).toBe(row.jev_tier);
+      const def = ALL_TOOL_DEFS.find((d) => d.tool.name === row.name);
+      expect(def, row.name).toBeDefined();
+      expect(def!.tier, row.name).toBe(row.jev_tier);
+    }
   });
 
   it('pickDeclaredArgs drops undeclared fields including baseUrl', () => {
