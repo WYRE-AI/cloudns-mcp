@@ -162,15 +162,20 @@ async function readBody(res: Response): Promise<unknown> {
   if (!reader) return undefined;
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel().catch(() => undefined);
-      throw new CloudnsApiError('ClouDNS response body exceeds the configured size limit.', res.status);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel().catch(() => undefined);
+        throw new CloudnsApiError('ClouDNS response body exceeds the configured size limit.', res.status);
+      }
+      chunks.push(value);
     }
-    chunks.push(value);
+  } catch (error) {
+    if (error instanceof CloudnsApiError) throw error;
+    throw new CloudnsApiError('ClouDNS response body could not be read.', res.status);
   }
   const text = Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
   if (!text) return undefined;

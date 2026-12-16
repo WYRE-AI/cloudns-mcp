@@ -35,6 +35,9 @@ function isKnownError(err: unknown): err is Error {
 }
 
 function describeError(err: unknown): string {
+  if (err instanceof CloudnsApiError) {
+    return err.status ? `${err.message} (HTTP ${err.status})` : err.message;
+  }
   if (isKnownError(err)) return err.message;
   return 'Unexpected internal error while calling the ClouDNS API.';
 }

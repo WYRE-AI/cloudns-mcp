@@ -25,6 +25,13 @@ function optionalString(args: ToolArgs, key: string): string | undefined {
   return trimmed.length ? trimmed : undefined;
 }
 
+function optionalRecordString(args: ToolArgs, key: string): string | undefined {
+  const value = args[key];
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') throw new ArgumentError(`Argument ${key} must be a string.`);
+  return value;
+}
+
 function requireInt(args: ToolArgs, key: string, min = 1): number {
   const value = args[key];
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min) {
@@ -213,7 +220,7 @@ export const ALL_TOOL_DEFS: readonly ToolDef[] = [
         'domain-name': requireString(args, 'domain_name'),
         'record-type': requireRecordType(args, 'type'),
         host: requireString(args, 'host'),
-        record: optionalString(args, 'record'),
+        record: optionalRecordString(args, 'record'),
         ttl: requireTtl(args),
         priority: optionalInt(args, 'priority', 0),
         weight: optionalInt(args, 'weight', 0),
@@ -229,7 +236,7 @@ export const ALL_TOOL_DEFS: readonly ToolDef[] = [
       name: 'cloudns_modify_record',
       description:
         'Modify an existing DNS record in a ClouDNS master zone. Record type cannot be changed. Requires domain_name, record_id, host, and ttl.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       inputSchema: closedObject(
         {
           domain_name: { type: 'string', description: 'Zone domain name (or reverse zone).' },
@@ -256,7 +263,7 @@ export const ALL_TOOL_DEFS: readonly ToolDef[] = [
         'domain-name': requireString(args, 'domain_name'),
         'record-id': requireInt(args, 'record_id', 1),
         host: requireString(args, 'host'),
-        record: optionalString(args, 'record'),
+        record: optionalRecordString(args, 'record'),
         ttl: requireTtl(args),
         priority: optionalInt(args, 'priority', 0),
         weight: optionalInt(args, 'weight', 0),

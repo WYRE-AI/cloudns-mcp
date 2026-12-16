@@ -222,7 +222,8 @@ describe('HTTP /health and /mcp auth', () => {
       { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
       gatewayHeaders({ 'x-conduit-tool-tiers': '' }),
     );
-    expect(((empty.json as { result?: { tools?: unknown[] } }).result?.tools ?? []).length).toBe(0);
+    expect(empty.status).toBe(200);
+    expect((empty.json as { result?: { tools?: unknown[] } }).result?.tools).toEqual([]);
   });
 });
 
