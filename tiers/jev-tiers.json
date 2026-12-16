@@ -1,0 +1,69 @@
+{
+  "vendor": "cloudns",
+  "slug": "cloudns",
+  "status": "pending-jev",
+  "reason": "TypeSafe Jev (api.typesafe.ai) was not reachable from this environment (no TYPESAFE_API_KEY / TS_KEY available). Do not guess tiers; re-run Jev before Conduit catalog publish.",
+  "jev_model": null,
+  "run_at": null,
+  "notes": [
+    "Do NOT pre-assign delete (or any tool) to admin just because it is destructive.",
+    "Never default unclassified tools to admin.",
+    "Sidecar CLOUDNS_TOOL_TIERS filtering uses provisional read|write labels for X-Conduit-Tool-Tiers narrowing only; Conduit catalog tiers must come from Jev output in this file."
+  ],
+  "tools": [
+    {
+      "name": "cloudns_list_zones",
+      "description": "List ClouDNS DNS zones accessible with the current API credentials. Pagination is required (page + rows_per_page). Optional search filters by zone name keyword.",
+      "endpoint": "POST https://api.cloudns.net/dns/list-zones.json",
+      "sidecar_filter_tier": "read",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    },
+    {
+      "name": "cloudns_list_records",
+      "description": "List DNS records in a ClouDNS master zone. Supports optional host/type filters and pagination. Record types in scope: A, AAAA, MX, CNAME, TXT, CAA, SRV, NS.",
+      "endpoint": "POST https://api.cloudns.net/dns/records.json",
+      "sidecar_filter_tier": "read",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    },
+    {
+      "name": "cloudns_get_record",
+      "description": "Get details for one DNS record by zone domain name and record ID.",
+      "endpoint": "POST https://api.cloudns.net/dns/get-record.json",
+      "sidecar_filter_tier": "read",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    },
+    {
+      "name": "cloudns_add_record",
+      "description": "Add a DNS record to a ClouDNS master zone. Supported types: A, AAAA, MX, CNAME, TXT, CAA, SRV, NS. TTL must be a ClouDNS-supported value.",
+      "endpoint": "POST https://api.cloudns.net/dns/add-record.json",
+      "sidecar_filter_tier": "write",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    },
+    {
+      "name": "cloudns_modify_record",
+      "description": "Modify an existing DNS record in a ClouDNS master zone. Record type cannot be changed. Requires domain_name, record_id, host, and ttl.",
+      "endpoint": "POST https://api.cloudns.net/dns/mod-record.json",
+      "sidecar_filter_tier": "write",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    },
+    {
+      "name": "cloudns_delete_record",
+      "description": "Delete a DNS record from a ClouDNS master zone by domain name and record ID.",
+      "endpoint": "POST https://api.cloudns.net/dns/delete-record.json",
+      "sidecar_filter_tier": "write",
+      "jev_status": "pending-jev",
+      "jev_tier": null,
+      "jev_output": null
+    }
+  ]
+}
